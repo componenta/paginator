@@ -26,7 +26,7 @@ final class Paginator implements PaginatorInterface
 
     public bool $hasNextPage {
         get {
-            if ($this->isEmpty()) {
+            if ($this->isEmpty() || $this->offset > PHP_INT_MAX - $this->limit) {
                 return false;
             }
 
@@ -59,13 +59,17 @@ final class Paginator implements PaginatorInterface
     }
 
     public int $currentPage {
-        get => (int) floor($this->offset / $this->limit) + 1;
+        get {
+            $index = intdiv($this->offset, $this->limit);
+
+            return $index === PHP_INT_MAX ? $index : $index + 1;
+        }
     }
 
     public ?int $totalPages {
         get => $this->totalCount === null
             ? null
-            : (int) ceil($this->totalCount / $this->limit);
+            : intdiv($this->totalCount, $this->limit) + (int) ($this->totalCount % $this->limit !== 0);
     }
 
     public ?array $range {

@@ -28,3 +28,46 @@ it('normalizes invalid limit offset and total count boundaries', function (): vo
         ->and($paginator->hasNextPage)->toBeFalse()
         ->and($paginator->range)->toBeNull();
 });
+
+it('keeps large page numbers exact when serialized', function (): void {
+    $paginator = new Paginator(['last'], limit: 1, offset: PHP_INT_MAX - 1, totalCount: PHP_INT_MAX);
+
+    expect($paginator->toArray())->toBe([
+        'results' => ['last'],
+        'totalCount' => PHP_INT_MAX,
+        'limit' => 1,
+        'offset' => PHP_INT_MAX - 1,
+        'currentPage' => PHP_INT_MAX,
+        'totalPages' => PHP_INT_MAX,
+        'hasNext' => false,
+        'hasPrev' => true,
+        'range' => [PHP_INT_MAX, PHP_INT_MAX],
+    ])->and($paginator->nextOffset)->toBeNull()
+      ->and($paginator->prevOffset)->toBe(PHP_INT_MAX - 2);
+});
+
+it('uses the hint for an unknown total and keeps legacy inference without a hint', function (): void {
+    $fullPage = new Paginator(['a', 'b'], limit: 2);
+    $knownLastPage = new Paginator(['a', 'b'], limit: 2, hasNextPageHint: false);
+    $knownNextPage = new Paginator(['a'], limit: 2, hasNextPageHint: true);
+    $emptyPage = new Paginator([], limit: 2, hasNextPageHint: true);
+
+    expect($fullPage->totalPages)->toBeNull()
+        ->and($fullPage->hasNextPage)->toBeTrue()
+        ->and($fullPage->nextOffset)->toBe(2)
+        ->and($fullPage->prevOffset)->toBeNull()
+        ->and($knownLastPage->nextOffset)->toBeNull()
+        ->and($knownNextPage->nextOffset)->toBe(2)
+        ->and($emptyPage->nextOffset)->toBeNull();
+});
+
+
+it('has no next offset when a requested page cannot be represented', function (): void {
+    $last = new Paginator(['last'], limit: 2, offset: PHP_INT_MAX - 1, hasNextPageHint: true);
+    $empty = new Paginator([], limit: 1, offset: PHP_INT_MAX);
+
+    expect($last->hasNextPage)->toBeFalse()
+        ->and($last->nextOffset)->toBeNull()
+        ->and($last->range)->toBe([PHP_INT_MAX, PHP_INT_MAX])
+        ->and($empty->currentPage)->toBe(PHP_INT_MAX);
+});
