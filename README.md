@@ -54,6 +54,7 @@ $page->nextOffset;  // 60
 - `range`
 
 `range` is `null` for an empty page. Otherwise it contains one-based result positions for the current slice.
+The constructor throws `OverflowException` if `offset + count(results)` would exceed `PHP_INT_MAX`. An empty page at `PHP_INT_MAX` is valid.
 
 ## Unknown Totals
 

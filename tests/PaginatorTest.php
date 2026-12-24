@@ -6,6 +6,13 @@ namespace Componenta\Stdlib\Tests;
 
 use Componenta\Stdlib\Paginator;
 
+it('keeps nonempty ranges within the integer domain', function (): void {
+    expect((new Paginator([], offset: PHP_INT_MAX))->range)->toBeNull()
+        ->and((new Paginator(['last'], offset: PHP_INT_MAX - 1))->range)->toBe([PHP_INT_MAX, PHP_INT_MAX])
+        ->and(fn () => (new Paginator(['first'], offset: PHP_INT_MAX))->range)->toThrow(\OverflowException::class)
+        ->and(fn () => (new Paginator(['first', 'second'], offset: PHP_INT_MAX - 1))->range)->toThrow(\OverflowException::class);
+});
+
 it('exposes offset pagination metadata from known total count', function (): void {
     $paginator = new Paginator(['a', 'b'], limit: 2, offset: 2, totalCount: 5);
 

@@ -83,6 +83,7 @@ final class Paginator implements PaginatorInterface
 
     /**
      * @param array<array-key, T> $results
+     * @throws \OverflowException If the last position in the range exceeds PHP_INT_MAX.
      */
     public function __construct(
         array $results,
@@ -91,6 +92,10 @@ final class Paginator implements PaginatorInterface
         ?int $totalCount = null,
         private readonly ?bool $hasNextPageHint = null,
     ) {
+        if ($offset > PHP_INT_MAX - count($results)) {
+            throw new \OverflowException('The page range exceeds PHP_INT_MAX.');
+        }
+
         $this->results    = $results;
         $this->limit      = max(1, $limit);
         $this->offset     = max(0, $offset);
