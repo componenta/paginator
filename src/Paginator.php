@@ -30,12 +30,8 @@ final class Paginator implements PaginatorInterface
                 return false;
             }
 
-            if ($this->hasNextPageHint !== null) {
-                return $this->hasNextPageHint;
-            }
-
             if ($this->totalCount === null) {
-                return count($this->results) >= $this->limit;
+                return $this->hasNextPageHint ?? count($this->results) >= $this->limit;
             }
 
             return ($this->offset + $this->limit) < $this->totalCount;

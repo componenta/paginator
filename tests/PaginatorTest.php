@@ -26,6 +26,17 @@ it('exposes offset pagination metadata from known total count', function (): voi
         ->and($paginator->range)->toBe([3, 4]);
 });
 
+it('derives navigation from a known total when a caller also provides a hint', function (
+    int $total,
+    bool $hint,
+    ?int $next,
+): void {
+    $page = new Paginator(['a', 'b'], limit: 2, totalCount: $total, hasNextPageHint: $hint);
+
+    expect($page->hasNextPage)->toBe($next !== null)
+        ->and($page->nextOffset)->toBe($next);
+})->with(['last page' => [2, true, null], 'next page' => [5, false, 2]]);
+
 it('normalizes invalid limit offset and total count boundaries', function (): void {
     $paginator = new Paginator([], limit: 0, offset: -10, totalCount: -5);
 
