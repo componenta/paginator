@@ -35,7 +35,20 @@ it('derives navigation from a known total when a caller also provides a hint', f
 
     expect($page->hasNextPage)->toBe($next !== null)
         ->and($page->nextOffset)->toBe($next);
-})->with(['last page' => [2, true, null], 'next page' => [5, false, 2]]);
+})->with([
+    'last page with a conflicting hint' => [2, true, null],
+    'next page with a conflicting hint' => [5, false, 2],
+    'last page with an agreeing hint' => [2, false, null],
+    'next page with an agreeing hint' => [5, true, 2],
+]);
+
+it('clamps a previous offset before the first full page to zero', function (): void {
+    $page = new Paginator(['last'], limit: 2, offset: 1);
+
+    expect($page->hasPrevPage)->toBeTrue()
+        ->and($page->prevOffset)->toBe(0)
+        ->and($page->hasNextPage)->toBeFalse();
+});
 
 it('normalizes invalid limit offset and total count boundaries', function (): void {
     $paginator = new Paginator([], limit: 0, offset: -10, totalCount: -5);
