@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Componenta\Stdlib;
 
+use function max;
+
 /**
  * Offset-based paginator implementation.
  *

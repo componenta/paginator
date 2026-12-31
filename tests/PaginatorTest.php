@@ -6,6 +6,42 @@ namespace Componenta\Stdlib\Tests;
 
 use Componenta\Stdlib\Paginator;
 
+it('preserves result keys and reports the default first page without a total', function (): void {
+    $results = ['first' => 'a', 9 => 'b'];
+    $page = new Paginator($results);
+
+    expect($page->toArray())->toBe([
+        'results' => $results,
+        'totalCount' => null,
+        'limit' => 10,
+        'offset' => 0,
+        'currentPage' => 1,
+        'totalPages' => null,
+        'hasNext' => false,
+        'hasPrev' => false,
+        'range' => [1, 2],
+    ]);
+});
+
+it('allows a next offset exactly at the integer limit when more results are hinted', function (): void {
+    $page = new Paginator(['last'], limit: 2, offset: PHP_INT_MAX - 2, hasNextPageHint: true);
+
+    expect($page->hasNextPage)->toBeTrue()
+        ->and($page->nextOffset)->toBe(PHP_INT_MAX)
+        ->and($page->prevOffset)->toBe(PHP_INT_MAX - 4);
+});
+
+it('rounds the page count up only when there is a partial page', function (int $total, int $pages): void {
+    $page = new Paginator(['a'], limit: 3, offset: 4, totalCount: $total);
+
+    expect($page->currentPage)->toBe(2)
+        ->and($page->totalPages)->toBe($pages)
+        ->and($page->range)->toBe([5, 5]);
+})->with([
+    'exact multiple' => [6, 2],
+    'partial page' => [7, 3],
+]);
+
 it('keeps nonempty ranges within the integer domain', function (): void {
     expect((new Paginator([], offset: PHP_INT_MAX))->range)->toBeNull()
         ->and((new Paginator(['last'], offset: PHP_INT_MAX - 1))->range)->toBe([PHP_INT_MAX, PHP_INT_MAX])
